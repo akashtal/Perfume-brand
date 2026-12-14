@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DU Jardin — The night collection</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Four extraits and one pièce unique, presented in lit niches carved into a wall of black basalt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  :root{
+    --accent:#eaa35c;
+    --w:120px; --h:249px; --gap:62px;
+    --floor:79vh; --base:72vh;
+  }
+  body{
+    background:#000;color:#e8e4dd;
+    font-family:Inter,system-ui,sans-serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus-visible{outline:1px solid var(--accent);outline-offset:4px}
+
+  #stage{position:fixed;inset:0;overflow:hidden;background:#000}
+
+  /* ---------- the world ---------- */
+  #cam{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+
+  #wall{
+    position:absolute;left:-160vw;width:440vw;top:-20vh;
+    height:calc(var(--floor) + 20vh);
+    background:url(img/wall.jpg) repeat;
+    background-size:52vw auto;
+    filter:brightness(1.22) contrast(1.15) saturate(.5);
+  }
+  #walllight{
+    position:absolute;left:-160vw;width:440vw;top:-20vh;
+    height:calc(var(--floor) + 20vh);pointer-events:none;
+    background:
+      radial-gradient(60% 42% at 50% 6%, rgba(255,246,232,.13), transparent 70%),
+      linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 16%, rgba(0,0,0,0) 52%, rgba(0,0,0,.78) 88%, rgba(0,0,0,.96) 100%);
+  }
+  #floor{
+    position:absolute;left:-160vw;width:440vw;top:var(--floor);bottom:-20vh;
+    background:linear-gradient(180deg,#0b0b0d 0%,#050506 34%,#010101 100%);
+  }
+  #floor::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 22%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.16) 78%,transparent);
+  }
+
+  /* accent glow spilling onto the stone */
+  #glows{position:absolute;inset:0;mix-blend-mode:screen;pointer-events:none}
+  .glow{
+    position:absolute;
+    width:calc(var(--w) * 3.4);height:calc(var(--h) * 1.5);
+    transform:translate(-50%,-50%);
+    background:radial-gradient(50% 50% at 50% 50%, var(--a), transparent 70%);
+    opacity:.07;transition:opacity .55s ease;
+  }
+  .glow.hot{opacity:.34}
+
+  /* reflections in the glossy floor */
+  #refl{
+    position:absolute;left:0;right:0;top:var(--floor);height:36vh;
+    display:flex;justify-content:center;gap:var(--gap);
+    pointer-events:none;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 34%,transparent 88%);
+            mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 34%,transparent 88%);
+  }
+  .refl{width:var(--w);height:var(--h);overflow:hidden;flex:0 0 auto}
+  .refl img{
+    width:100%;height:100%;object-fit:cover;
+    transform:scaleY(-1);
+    filter:blur(2.5px) saturate(1.25) brightness(.74);
+    opacity:.8;transition:filter .55s ease,opacity .55s ease;
+  }
+  .refl.hot img{filter:blur(2.5px) saturate(1.3) brightness(1.05);opacity:.95}
+
+  /* the niches */
+  #row{
+    position:absolute;left:0;right:0;bottom:calc(100vh - var(--base));
+    display:flex;justify-content:center;gap:var(--gap);
+  }
+  .niche{
+    position:relative;width:var(--w);height:var(--h);flex:0 0 auto;
+    background:#000;
+    border:1px solid rgba(0,0,0,.92);
+    box-shadow:
+      inset 0 1px 0 rgba(0,0,0,.95),
+      inset 1px 0 0 rgba(0,0,0,.8),
+      inset -1px 0 0 rgba(0,0,0,.8),
+      inset 0 -1.5px 0 rgba(255,255,255,.11),
+      inset 0 20px 30px -14px rgba(0,0,0,.96),
+      inset 14px 0 26px -16px rgba(0,0,0,.85),
+      inset -14px 0 26px -16px rgba(0,0,0,.85);
+  }
+  .ph{position:absolute;inset:0;overflow:hidden}
+  .ph img{
+    width:100%;height:100%;object-fit:cover;display:block;
+    filter:brightness(.74);
+    transition:filter .55s ease;
+  }
+  .bloom{
+    position:absolute;left:50%;top:0;width:150%;height:46%;
+    transform:translateX(-50%);pointer-events:none;mix-blend-mode:screen;
+    background:radial-gradient(52% 60% at 50% 0%, rgba(255,250,240,.62), rgba(255,250,240,.16) 42%, transparent 72%);
+    opacity:0;transition:opacity .5s ease;
+  }
+  .wash{
+    position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+    background:linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.05) 38%, transparent 66%);
+    opacity:0;transition:opacity .5s ease;
+  }
+  .niche:hover .ph img,.niche:focus-visible .ph img,.niche.active .ph img{filter:brightness(1.14)}
+  .niche:hover .bloom,.niche:focus-visible .bloom,.niche.active .bloom{opacity:1}
+  .niche:hover .wash,.niche:focus-visible .wash,.niche.active .wash{opacity:1}
+
+  .tag{
+    position:absolute;top:100%;left:50%;transform:translate(-50%,10px);
+    text-align:center;white-space:nowrap;pointer-events:none;
+    opacity:0;transition:opacity .45s ease,transform .45s ease;
+  }
+  .niche:hover .tag,.niche:focus-visible .tag{opacity:1;transform:translate(-50%,16px)}
+  .tag b{
+    display:block;font-family:Fraunces,serif;font-weight:400;font-size:clamp(13px,1.15vw,19px);
+    letter-spacing:.01em;color:#f2eee7;
+  }
+  .tag i{
+    display:block;font-style:normal;font-size:9px;letter-spacing:.24em;
+    color:var(--a);margin-top:5px;text-transform:uppercase;
+  }
+
+  /* smoke in front of the niches */
+  #smoke{
+    position:absolute;left:50%;bottom:calc(100vh - var(--base) - 5vh);
+    width:124vw;height:21vw;transform:translateX(-50%);
+    mix-blend-mode:screen;pointer-events:none;
+    -webkit-mask-image:radial-gradient(64% 88% at 50% 74%,#000 34%,transparent 80%);
+            mask-image:radial-gradient(64% 88% at 50% 74%,#000 34%,transparent 80%);
+    transition:opacity .8s ease;
+  }
+  #smoke video{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;object-position:bottom;
+  }
+  #smoke .s1{opacity:.52}
+  #smoke .s2{opacity:.34;transform:scaleX(-1)}
+
+  /* ---------- screen overlays ---------- */
+  #vignette{
+    position:fixed;inset:0;pointer-events:none;z-index:20;
+    background:radial-gradient(78% 68% at 50% 44%, transparent 38%, rgba(0,0,0,.62) 78%, rgba(0,0,0,.94) 100%);
+  }
+  #grain{
+    position:fixed;inset:-120px;pointer-events:none;z-index:21;
+    opacity:.075;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 1.1s steps(4) infinite;
+  }
+  @keyframes grain{
+    0%{transform:translate(0,0)}25%{transform:translate(-38px,22px)}
+    50%{transform:translate(26px,-30px)}75%{transform:translate(-18px,-14px)}
+    100%{transform:translate(0,0)}
+  }
+  #scrim{
+    position:fixed;inset:0;pointer-events:none;z-index:22;opacity:0;
+    transition:opacity .9s ease;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.96) 0%, rgba(0,0,0,.9) 26%, rgba(0,0,0,.62) 42%, rgba(0,0,0,.18) 62%, rgba(0,0,0,.34) 100%);
+  }
+  #curtain{
+    position:fixed;inset:0;z-index:60;background:#000;
+    transition:opacity 1.1s ease;
+  }
+  #curtain.gone{opacity:0;pointer-events:none}
+
+  /* ---------- UI ---------- */
+  .ui{position:fixed;z-index:30}
+
+  #logo{top:26px;left:30px;text-align:left;cursor:pointer}
+  #logo b{
+    display:block;font-weight:800;font-size:15px;letter-spacing:.3em;
+    color:#f4f1ea;text-shadow:0 0 22px rgba(0,0,0,.9);
+  }
+  #logo span{
+    display:block;font-size:8px;letter-spacing:.34em;color:rgba(232,228,221,.5);
+    margin-top:6px;text-transform:uppercase;
+  }
+
+  #pill{
+    top:24px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:10px;
+    padding:9px 14px 9px 16px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(14,14,16,.5);
+    -webkit-backdrop-filter:blur(14px) saturate(1.3);
+            backdrop-filter:blur(14px) saturate(1.3);
+    font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+    color:rgba(232,228,221,.82);cursor:pointer;
+    transition:border-color .4s ease,color .4s ease;
+  }
+  #pill:hover{border-color:rgba(255,255,255,.3);color:#fff}
+  #pill .dot{width:1px;height:11px;background:rgba(255,255,255,.2)}
+  #bag{
+    min-width:19px;height:19px;padding:0 5px;border-radius:999px;
+    display:grid;place-items:center;
+    font-size:10px;font-weight:700;letter-spacing:.04em;color:#0a0a0a;
+    background:var(--accent);
+    transition:background-color .5s ease,transform .35s cubic-bezier(.2,1.6,.4,1);
+  }
+  #bag.pop{transform:scale(1.42)}
+
+  #hero{bottom:34px;left:30px;max-width:min(46vw,560px);transition:opacity .8s ease}
+  #hero .eyebrow{
+    font-size:9px;letter-spacing:.3em;text-transform:uppercase;
+    color:rgba(232,228,221,.46);
+  }
+  #hero h1{
+    font-family:Fraunces,serif;font-weight:300;
+    font-size:clamp(30px,4.6vw,64px);line-height:1.02;
+    margin-top:14px;letter-spacing:-.015em;color:#f5f2ec;
+  }
+  #hero h1 em{font-style:italic;color:var(--accent);transition:color .5s ease}
+  #hero p{
+    margin-top:14px;font-size:11px;letter-spacing:.13em;
+    color:rgba(232,228,221,.5);text-transform:uppercase;
+  }
+
+  #status{
+    bottom:36px;right:30px;display:flex;align-items:center;gap:10px;
+    font-size:9px;letter-spacing:.26em;text-transform:uppercase;
+    color:rgba(232,228,221,.62);transition:opacity .8s ease;
+  }
+  #status .lamp{
+    width:7px;height:7px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 14px 3px var(--accent);
+    transition:background-color .5s ease,box-shadow .5s ease;
+  }
+
+  /* ---------- detail panel ---------- */
+  #panel{
+    position:fixed;z-index:34;left:44px;top:50%;transform:translateY(-50%);
+    width:320px;pointer-events:none;
+  }
+  .pi{
+    opacity:0;filter:blur(9px);transform:translateY(16px);
+    transition:opacity .7s ease,filter .7s ease,transform .7s ease;
+  }
+  body.detail #panel.on .pi{opacity:1;filter:blur(0);transform:none}
+
+  #back{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:10px 16px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.26);
+    background:rgba(16,16,18,.55);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#efece6;
+    pointer-events:auto;cursor:pointer;
+    transition:border-color .35s ease,color .35s ease,background-color .35s ease;
+  }
+  #back .ar{display:inline-block;transition:transform .3s ease}
+  #back:hover{border-color:var(--accent);color:var(--accent)}
+  #back:hover .ar{transform:translateX(-4px)}
+
+  #panel .eyebrow{
+    margin-top:26px;font-size:9px;letter-spacing:.3em;text-transform:uppercase;
+    color:rgba(232,228,221,.45);
+  }
+  #pname{
+    font-family:Fraunces,serif;font-weight:300;
+    font-size:clamp(28px,3.2vw,40px);line-height:1.06;
+    margin-top:12px;letter-spacing:-.015em;color:#f6f3ee;
+  }
+  #pname .word{white-space:nowrap}
+  #pname i{font-style:italic;color:var(--accent);transition:color .5s ease}
+  #pname .ch{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(10px)}
+  #panel.on #pname .ch{
+    opacity:1;filter:blur(0);transform:none;
+    transition:opacity .5s ease var(--d),filter .5s ease var(--d),transform .5s ease var(--d);
+  }
+  #pdesc{
+    margin-top:14px;font-family:Fraunces,serif;font-style:italic;font-weight:300;
+    font-size:14px;line-height:1.5;color:rgba(232,228,221,.66);
+  }
+  #notes{margin-top:22px}
+  #notes .row{
+    display:flex;justify-content:space-between;gap:16px;
+    padding:11px 0;border-top:1px solid rgba(255,255,255,.1);
+    font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  }
+  #notes .row:last-child{border-bottom:1px solid rgba(255,255,255,.1)}
+  #notes .k{color:rgba(232,228,221,.4)}
+  #notes .v{color:rgba(240,236,230,.9);text-align:right}
+
+  #pricerow{
+    margin-top:22px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  }
+  #pprice{font-family:Fraunces,serif;font-size:26px;font-weight:400;color:#f6f3ee}
+  #pmeta{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:rgba(232,228,221,.45)}
+
+  #pact{
+    margin-top:20px;display:inline-block;
+    font-size:10px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--accent);border-bottom:1px solid var(--accent);
+    padding-bottom:5px;pointer-events:auto;cursor:pointer;
+    transition:color .4s ease,border-color .4s ease,letter-spacing .3s ease;
+  }
+  #pact:hover{letter-spacing:.3em}
+
+  #pfoot{
+    margin-top:30px;display:flex;align-items:center;justify-content:space-between;
+    font-size:9px;letter-spacing:.22em;text-transform:uppercase;
+    color:rgba(232,228,221,.38);
+  }
+  #pfoot .swipe{display:none}
+
+  #pager{display:flex;align-items:center;gap:12px;pointer-events:auto}
+  #pager button{
+    width:24px;height:24px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.18);
+    display:grid;place-items:center;font-size:11px;color:rgba(232,228,221,.7);
+    transition:border-color .3s ease,color .3s ease;
+  }
+  #pager button:hover{border-color:var(--accent);color:var(--accent)}
+  #pcount{font-variant-numeric:tabular-nums}
+
+  /* ---------- detail state ---------- */
+  body.detail #hero,body.detail #status{opacity:0}
+  body.detail #scrim{opacity:1}
+  body.detail #smoke{opacity:.5}
+  body.detail .niche:not(.active) .ph img{filter:blur(7px) brightness(.22)}
+  body.detail .refl:not(.active) img{filter:blur(7px) brightness(.22);opacity:.3}
+  body.detail .glow:not(.hot){opacity:.05}
+  /* the wall label belongs to the hover state only */
+  body.detail .niche:hover .tag,body.detail .niche:focus-visible .tag{opacity:0;transform:translate(-50%,10px)}
+
+  /* ---------- phones ---------- */
+  @media (max-width:760px){
+    #logo{top:18px;left:16px}
+    #logo b{font-size:12px;letter-spacing:.26em}
+    #logo span{font-size:7px;letter-spacing:.28em}
+    #pill{top:16px;left:auto;right:14px;transform:none;padding:8px 12px;font-size:9px}
+    #hero{left:18px;right:18px;bottom:22px;max-width:none}
+    #hero h1{font-size:30px}
+    #status{display:none}
+    #panel{
+      left:0;right:0;top:auto;bottom:0;transform:none;width:auto;
+      padding:16px 16px 20px;background:none;
+    }
+    body.detail #panel{
+      background:linear-gradient(180deg,transparent,rgba(0,0,0,.86) 26%,#000 62%);
+    }
+    #back{padding:8px 13px;font-size:8px}
+    #panel .eyebrow{margin-top:12px;font-size:8px}
+    #pname{font-size:26px;margin-top:8px}
+    #pdesc{font-size:12px;margin-top:10px;line-height:1.45}
+    #notes{margin-top:12px}
+    #notes .row{padding:8px 0;font-size:9px}
+    #pricerow{margin-top:14px}
+    #pprice{font-size:21px}
+    #pact{margin-top:14px;font-size:9px}
+    #pfoot{margin-top:16px;font-size:8px}
+    #pfoot .esc{display:none}
+    #pfoot .swipe{display:inline}
+    #pdesc{font-size:12px}
+    #notes{margin-top:16px}
+    #pfoot{margin-top:20px}
+    body.detail #scrim{
+      background:linear-gradient(180deg, rgba(0,0,0,.2) 0%, rgba(0,0,0,.55) 52%, rgba(0,0,0,.95) 78%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition-duration:.01ms !important}
+  }
+  body.embedded #logo, body.embedded #pill{display:none}
+  body.embedded #hero{bottom:64px}
+  body.embedded #status{bottom:68px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="cam">
+    <div id="wall"></div>
+    <div id="walllight"></div>
+    <div id="floor"></div>
+    <div id="glows"></div>
+    <div id="refl"></div>
+    <div id="row"></div>
+    <div id="smoke">
+      <video class="s1" autoplay muted loop playsinline preload="auto">
+        <source src="img/smoke.mp4" type="video/mp4">
+        <source src="img/smoke.webm" type="video/webm">
+      </video>
+      <video class="s2" autoplay muted loop playsinline preload="auto">
+        <source src="img/smoke.mp4" type="video/mp4">
+        <source src="img/smoke.webm" type="video/webm">
+      </video>
+    </div>
+  </div>
+
+  <div id="scrim"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+
+  <button class="ui" id="logo"><b>DU Jardin</b></button>
+
+  <button class="ui" id="pill">Collection<span class="dot"></span>Bag<span id="bag">0</span></button>
+
+  <div class="ui" id="hero">
+    <div class="eyebrow">Maison de Parfum · Collection Nº1</div>
+    <h1>The <em>night</em> collection</h1>
+    <p>Four extraits and one pièce unique, made in small batches.</p>
+  </div>
+
+  <div class="ui" id="status"><span class="lamp"></span><span id="statusText">Ambre Nuit · Select to come closer</span></div>
+
+  <aside id="panel" aria-live="polite">
+    <div class="pi"><button id="back"><span class="ar">←</span> Back to the wall</button></div>
+    <div class="pi" id="peyebrow"></div>
+    <div class="pi" id="pname"></div>
+    <div class="pi" id="pdesc"></div>
+    <div class="pi" id="notes"></div>
+    <div class="pi" id="pricerow"></div>
+    <div class="pi"><button id="pact"></button></div>
+    <div class="pi" id="pfoot">
+      <span class="esc">Esc to return</span><span class="swipe">Swipe to change</span>
+      <span id="pager"><button id="prev" aria-label="Previous perfume">‹</button><span id="pcount">01 / 05</span><button id="next" aria-label="Next perfume">›</button></span>
+    </div>
+  </aside>
+
+  <div id="curtain"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var embedded = new URLSearchParams(window.location.search).get("embedded") === "1";
+  if (embedded) document.body.classList.add("embedded");
+
+  var DATA = [
+    {key:"ambre",     full:"Ambre Nuit",      pre:"Ambre",  it:"Nuit",      num:"01", price:"₹165",   accent:"#eaa35c",
+     desc:"Resin and smoke held in a glass of late afternoon.",
+     top:"Bergamot, pink pepper", heart:"Labdanum, tonka", base:"Smoked vanilla, oud", unique:false},
+    {key:"rose",      full:"Rose Lune",       pre:"Rose",   it:"Lune",      num:"02", price:"₹170",   accent:"#f4a9c8",
+     desc:"A rose that only opens after the lights go out.",
+     top:"Lychee, pink pepper", heart:"Turkish rose, peony", base:"White musk, ambrette", unique:false},
+    {key:"galet",     full:"Galet",  sep:false, pre:"Ga",     it:"let",       num:"03", price:"₹160",   accent:"#c8dcb4",
+     desc:"The cool weight of a river stone still holding the day.",
+     top:"Fig leaf, bergamot", heart:"Mineral accord, iris", base:"Vetiver, cashmeran", unique:false},
+    {key:"saphir",    full:"Saphir Nocturne", pre:"Saphir", it:"Nocturne",  num:"04", price:"₹480",   accent:"#7d93ff",
+     desc:"Blue hour, bottled the moment it starts to deepen.",
+     top:"Bergamot, juniper", heart:"Blue iris, violet leaf", base:"Guaiac wood, ambergris", unique:false},
+    {key:"souverain", full:"Le Souverain",    pre:"Le",     it:"Souverain", num:"05", price:"₹5,000", accent:"#ecc97f",
+     desc:"One flacon, cut once, for the person who needs no introduction.",
+     top:"Saffron, Calabrian bergamot", heart:"Rose de Mai, orris butter", base:"Aged oud, Mysore sandalwood", unique:true}
+  ];
+
+  var root   = document.documentElement;
+  var cam    = document.getElementById("cam");
+  var wall   = document.getElementById("wall");
+  var row    = document.getElementById("row");
+  var refl   = document.getElementById("refl");
+  var glows  = document.getElementById("glows");
+  var smoke  = document.getElementById("smoke");
+  var panel  = document.getElementById("panel");
+  var bag    = document.getElementById("bag");
+  var curtain= document.getElementById("curtain");
+  var statusText = document.getElementById("statusText");
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var vw = 0, vh = 0, mobile = false;
+  var w = 0, h = 0, gap = 0;
+  var geo = [];
+  var mode = "wall";
+  var active = 0;
+  var count = 0;
+
+  /* ---------- geometry ---------- */
+  function layout(){
+    vw = window.innerWidth; vh = window.innerHeight;
+    mobile = vw <= 760;
+    w = mobile ? vw * 0.42 : Math.min(vw * 0.124, vh * 0.25);
+    h = w / 0.4807;
+    gap = w * 0.52;
+
+    root.style.setProperty("--w", w + "px");
+    root.style.setProperty("--h", h + "px");
+    root.style.setProperty("--gap", gap + "px");
+
+    var total = DATA.length * w + (DATA.length - 1) * gap;
+    var left0 = (vw - total) / 2;
+    var base = vh * 0.72;
+
+    geo = DATA.map(function(d, i){
+      var left = left0 + i * (w + gap);
+      var top = base - h;
+      return { cx: left + w / 2, cy: top + h / 2, w: w, h: h, left: left, top: top };
+    });
+  }
+
+  /* ---------- view / camera ---------- */
+  var view = { W:{x:0,y:0}, S:{x:0,y:0}, s:1 };
+  var drift = { x:0, y:0 }, driftT = { x:0, y:0 };
+  var swayT = 0;
+  var tween = null;
+  var raf = 0;
+
+  function restView(){
+    if (mobile){
+      var n = geo[active];
+      return { W:{x:n.cx, y:n.cy}, S:{x:vw/2, y:vh*0.40}, s:1 };
+    }
+    return { W:{x:vw/2, y:vh/2}, S:{x:vw/2, y:vh/2}, s:1 };
+  }
+
+  function zoomView(i){
+    var n = geo[i];
+    if (mobile){
+      var s = (0.55 * vh) / n.h;
+      return { W:{x:n.cx, y:n.cy}, S:{x:vw*0.5, y:vh*0.222}, s:s };
+    }
+    return { W:{x:n.cx, y:n.cy}, S:{x:vw*0.5, y:vh*0.44}, s:(1.12 * vh) / n.h };
+  }
+
+  function setView(v){ view = v; }
+
+  function tweenTo(to, dur, done){
+    if (reduce || dur <= 0){ view = to; if (done) done(); return; }
+    tween = { from:view, to:to, t0:performance.now(), dur:dur, done:done };
+  }
+
+  function ease(t){ return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+  function lerp(a, b, t){ return a + (b - a) * t; }
+
+  function frame(now){
+    if (tween){
+      var t = Math.min(1, (now - tween.t0) / tween.dur);
+      var e = ease(t);
+      view = {
+        W: { x: lerp(tween.from.W.x, tween.to.W.x, e), y: lerp(tween.from.W.y, tween.to.W.y, e) },
+        S: { x: lerp(tween.from.S.x, tween.to.S.x, e), y: lerp(tween.from.S.y, tween.to.S.y, e) },
+        s: Math.exp(lerp(Math.log(tween.from.s), Math.log(tween.to.s), e))
+      };
+      if (t >= 1){ var d = tween.done; tween = null; if (d) d(); }
+    }
+
+    drift.x += (driftT.x - drift.x) * 0.06;
+    drift.y += (driftT.y - drift.y) * 0.06;
+    swayT += 0.012;
+    var sx = reduce ? 0 : Math.sin(swayT) * 1.6;
+    var sy = reduce ? 0 : Math.cos(swayT * 0.83) * 1.1;
+
+    var s = view.s;
+    var dx = drift.x + sx;
+    var dy = drift.y + sy;
+    cam.style.transform =
+      "translate(" + (view.S.x - view.W.x * s + dx) + "px," +
+                     (view.S.y - view.W.y * s + dy) + "px) scale(" + s + ")";
+    wall.style.transform = "translate(" + (-drift.x * 0.55 / s) + "px," + (-drift.y * 0.55 / s) + "px)";
+
+    raf = requestAnimationFrame(frame);
+  }
+
+  /* ---------- build the world ---------- */
+  function build(){
+    DATA.forEach(function(d, i){
+      var g = document.createElement("div");
+      g.className = "glow";
+      g.style.setProperty("--a", d.accent);
+      g.dataset.i = i;
+      glows.appendChild(g);
+
+      var r = document.createElement("div");
+      r.className = "refl";
+      r.dataset.i = i;
+      var ri = document.createElement("img");
+      ri.src = "img/" + d.key + ".jpg";
+      ri.alt = "";
+      ri.draggable = false;
+      r.appendChild(ri);
+      refl.appendChild(r);
+
+      var b = document.createElement("button");
+      b.className = "niche";
+      b.dataset.i = i;
+      b.style.setProperty("--a", d.accent);
+      b.setAttribute("aria-label", d.pre + " " + d.it + ", " + d.price);
+
+      var ph = document.createElement("span");
+      ph.className = "ph";
+      var im = document.createElement("img");
+      im.src = "img/" + d.key + ".jpg";
+      im.alt = d.pre + " " + d.it;
+      im.draggable = false;
+      ph.appendChild(im);
+
+      var bl = document.createElement("span"); bl.className = "bloom";
+      var ws = document.createElement("span"); ws.className = "wash";
+
+      var tg = document.createElement("span"); tg.className = "tag";
+      tg.innerHTML = "<b>" + d.full + "</b><i>Nº" + d.num + " · " + d.price + "</i>";
+
+      b.appendChild(ph); b.appendChild(bl); b.appendChild(ws); b.appendChild(tg);
+      row.appendChild(b);
+    });
+
+    placeGlows();
+  }
+
+  function placeGlows(){
+    var gs = glows.children;
+    for (var i = 0; i < gs.length; i++){
+      gs[i].style.left = geo[i].cx + "px";
+      gs[i].style.top  = (geo[i].cy - h * 0.12) + "px";
+    }
+    placeSmoke();
+  }
+
+  /* the smoke strip follows the niche the camera is looking at */
+  function placeSmoke(){
+    smoke.style.left = (mobile ? geo[active].cx : vw / 2) + "px";
+  }
+
+  /* ---------- accent ---------- */
+  function setAccent(i){
+    root.style.setProperty("--accent", DATA[i].accent);
+    placeSmoke();
+    statusText.textContent = DATA[i].full + " · Select to come closer";
+    var gs = glows.children;
+    for (var k = 0; k < gs.length; k++) gs[k].classList.toggle("hot", k === i);
+    var rs = refl.children;
+    for (k = 0; k < rs.length; k++) rs[k].classList.toggle("hot", k === i);
+  }
+
+  /* ---------- detail panel ---------- */
+  function nameHTML(d){
+    var n = 0;
+    function chars(txt, ital){
+      var s = "";
+      for (var i = 0; i < txt.length; i++){
+        s += '<span class="ch" style="--d:' + (n * 26) + 'ms">' + txt[i] + "</span>";
+        n++;
+      }
+      return ital ? "<i>" + s + "</i>" : s;
+    }
+    if (d.sep === false){
+      return '<span class="word">' + chars(d.pre, false) + chars(d.it, true) + "</span>";
+    }
+    return '<span class="word">' + chars(d.pre, false) + '</span> <span class="word">' +
+           chars(d.it, true) + "</span>";
+  }
+
+  function fillPanel(i){
+    var d = DATA[i];
+    document.getElementById("peyebrow").innerHTML =
+      '<div class="eyebrow">' + (d.unique ? "Pièce unique" : "Nº" + d.num + " — Extrait de Parfum") + "</div>";
+    document.getElementById("pname").innerHTML = nameHTML(d);
+    document.getElementById("pdesc").textContent = d.desc;
+
+    document.getElementById("notes").innerHTML =
+      '<div class="row"><span class="k">Top</span><span class="v">' + d.top + "</span></div>" +
+      '<div class="row"><span class="k">Heart</span><span class="v">' + d.heart + "</span></div>" +
+      '<div class="row"><span class="k">Base</span><span class="v">' + d.base + "</span></div>";
+
+    document.getElementById("pricerow").innerHTML =
+      '<span id="pprice">' + d.price + "</span>" +
+      '<span id="pmeta">' + (d.unique ? "Pièce unique · 1 of 1" : "Extrait · 100 ml") + "</span>";
+
+    var act = document.getElementById("pact");
+    act.textContent = d.unique ? "Request a private viewing →" : "Add to bag →";
+    act.dataset.i = i;
+
+    document.getElementById("pcount").textContent = d.num + " / 05";
+    statusText.textContent = d.full + " · Select to come closer";
+  }
+
+  function reveal(){
+    var items = panel.querySelectorAll(".pi");
+    for (var i = 0; i < items.length; i++) items[i].style.transitionDelay = (140 + i * 85) + "ms";
+    panel.classList.remove("on");
+    void panel.offsetWidth;
+    panel.classList.add("on");
+  }
+
+  /* ---------- navigation ---------- */
+  function markActive(i){
+    var ns = row.children;
+    for (var k = 0; k < ns.length; k++) ns[k].classList.toggle("active", k === i);
+    var rs = refl.children;
+    for (k = 0; k < rs.length; k++) rs[k].classList.toggle("active", k === i);
+  }
+
+  function open(i){
+    active = i;
+    mode = "detail";
+    setAccent(i);
+    markActive(i);
+    fillPanel(i);
+    document.body.classList.add("detail");
+    tweenTo(zoomView(i), 1400, reveal);
+  }
+
+  function go(i){
+    i = (i + DATA.length) % DATA.length;
+    active = i;
+    setAccent(i);
+    markActive(i);
+    fillPanel(i);
+    panel.classList.remove("on");
+    tweenTo(zoomView(i), 1200, reveal);
+  }
+
+  function close(){
+    mode = "wall";
+    document.body.classList.remove("detail");
+    panel.classList.remove("on");
+    setAccent(active);
+    markActive(-1);
+    tweenTo(restView(), 1200);
+  }
+
+  /* ---------- events ---------- */
+  row.addEventListener("mouseover", function(e){
+    var b = e.target.closest(".niche");
+    if (b && mode === "wall") setAccent(+b.dataset.i);
+  });
+  row.addEventListener("mouseout", function(e){
+    var b = e.target.closest(".niche");
+    if (b && mode === "wall") setAccent(active);
+  });
+  row.addEventListener("focusin", function(e){
+    var b = e.target.closest(".niche");
+    if (b && mode === "wall") setAccent(+b.dataset.i);
+  });
+  row.addEventListener("click", function(e){
+    var b = e.target.closest(".niche");
+    if (b) open(+b.dataset.i);
+  });
+
+  document.getElementById("back").addEventListener("click", close);
+  document.getElementById("logo").addEventListener("click", close);
+  document.getElementById("pill").addEventListener("click", close);
+  document.getElementById("prev").addEventListener("click", function(){ go(active - 1); });
+  document.getElementById("next").addEventListener("click", function(){ go(active + 1); });
+
+  document.getElementById("pact").addEventListener("click", function(){
+    var d = DATA[+this.dataset.i];
+    if (embedded) {
+      window.parent.postMessage({type:d.unique ? "jardin-viewing" : "jardin-add",slug:d.key}, window.location.origin);
+      return;
+    }
+    if (d.unique) return;
+    count++;
+    bag.textContent = count;
+    bag.classList.add("pop");
+    setTimeout(function(){ bag.classList.remove("pop"); }, 340);
+  });
+
+  window.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ if (mode === "detail") close(); }
+    else if (mode === "detail" && e.key === "ArrowRight"){ go(active + 1); }
+    else if (mode === "detail" && e.key === "ArrowLeft"){ go(active - 1); }
+  });
+
+  window.addEventListener("mousemove", function(e){
+    if (mobile) return;
+    driftT.x = -((e.clientX / vw) - 0.5) * 32;
+    driftT.y = -((e.clientY / vh) - 0.5) * 32;
+  });
+
+  /* touch: swipe to change niche, tap to zoom */
+  var tx = 0, ty = 0, tt = 0;
+  window.addEventListener("touchstart", function(e){
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now();
+  }, {passive:true});
+  window.addEventListener("touchend", function(e){
+    if (!mobile) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) && Date.now() - tt < 600){
+      if (mode === "detail") go(active + (dx < 0 ? 1 : -1));
+      else { active = Math.max(0, Math.min(DATA.length - 1, active + (dx < 0 ? 1 : -1)));
+             setAccent(active); markActive(-1); tweenTo(restView(), 700); }
+    }
+  }, {passive:true});
+
+  window.addEventListener("resize", function(){
+    layout(); placeGlows();
+    tweenTo(mode === "detail" ? zoomView(active) : restView(), 0);
+  });
+
+  /* ---------- smoke layers ---------- */
+  function primeSmoke(){
+    var v2 = smoke.querySelector(".s2");
+    var set = function(){
+      try { v2.currentTime = (v2.duration || 0) / 2; } catch (err) {}
+    };
+    v2.addEventListener("loadedmetadata", set);
+    if (v2.readyState >= 1) set();
+    [smoke.querySelector(".s1"), v2].forEach(function(v){
+      var p = v.play && v.play();
+      if (p && p.catch) p.catch(function(){});
+    });
+  }
+
+  /* ---------- boot ---------- */
+  function boot(){
+    layout();
+    build();
+    setAccent(0);
+    setView(reduce ? restView() : { W:{x:vw/2, y:vh/2}, S:{x:vw/2, y:vh/2}, s:1.07 });
+    raf = requestAnimationFrame(frame);
+    primeSmoke();
+
+    if (!reduce){
+      setTimeout(function(){ tweenTo(restView(), 2600); }, 120);
+    }
+
+    var srcs = ["img/wall.jpg"].concat(DATA.map(function(d){ return "img/" + d.key + ".jpg"; }));
+    var left = srcs.length;
+    var done = function(){ if (--left <= 0) curtain.classList.add("gone"); };
+    srcs.forEach(function(s){
+      var im = new Image();
+      im.onload = done; im.onerror = done;
+      im.src = s;
+    });
+    setTimeout(function(){ curtain.classList.add("gone"); }, 4000);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
